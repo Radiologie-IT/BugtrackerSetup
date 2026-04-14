@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  WiX installer template for Bugtracker V2.
+  Edit THIS file — do not edit BugtrackerV2-Generated.wxs directly, it is regenerated on every build.
+
+  Tokens replaced by build-installer.ps1:
+    {{VERSION}}                — package version string (e.g. 2.1.0)
+    {{SETUP_DIR}}              — absolute path to this BugtrackerSetup folder (trailing backslash)
+    {{COMPONENT_REFS}}         — auto-generated <ComponentRef> entries for dependency files
+    {{DEPENDENCY_COMPONENTS}}  — auto-generated <Component> definitions for dependency files
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="Bugtracker V2"
+           Version="{{VERSION}}"
+           Manufacturer="Radiologie-IT"
+           UpgradeCode="E8FB2A21-ACEB-47E8-96A1-08F46A317628"
+           Language="1033"
+           Compressed="yes"
+           InstallerVersion="500">
+
+    <!-- Application icon for Add/Remove Programs -->
+    <Icon Id="ProductIcon" SourceFile="{{SETUP_DIR}}bugtracker.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ProductIcon" />
+
+    <!-- Custom banner (493x58 px, 24-bit BMP) and dialog background (493x312 px, 24-bit BMP) -->
+    <WixVariable Id="WixUIBannerBmp" Value="{{SETUP_DIR}}bugtracker-banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="{{SETUP_DIR}}bugtracker-dialog.bmp" />
+
+    <MajorUpgrade Schedule="afterInstallValidate"
+                  DowngradeErrorMessage="A newer version of Bugtracker V2 is already installed."
+                  AllowSameVersionUpgrades="yes"
+                  AllowDowngrades="no"
+                  IgnoreRemoveFailure="no" />
+
+    <!--
+      Manual upgrade definition — required for compatibility with installations made by the old .vdproj installer.
+      The UpgradeCode must match the one used there and must never change.
+    -->
+    <Upgrade Id="E8FB2A21-ACEB-47E8-96A1-08F46A317628">
+      <UpgradeVersion Minimum="0.0.0"
+                      IncludeMinimum="yes"
+                      Maximum="{{VERSION}}"
+                      IncludeMaximum="no"
+                      Property="OLDPRODUCTS" />
+    </Upgrade>
+
+    <!-- Detect .NET 10 Desktop Runtime (exact 10.0.0 and any 10.x.x) -->
+    <Property Id="NETDESKTOPRUNTIME10">
+      <DirectorySearch Id="SearchNetDesktop10" Path="[ProgramFilesFolder]dotnet\shared\Microsoft.WindowsDesktop.App">
+        <DirectorySearch Id="SearchNetDesktop10_Version" Path="10.0.0" />
+      </DirectorySearch>
+    </Property>
+
+    <Property Id="NETDESKTOPRUNTIME10_ANY">
+      <DirectorySearch Id="SearchNetDesktop10_Any" Path="[ProgramFilesFolder]dotnet\shared\Microsoft.WindowsDesktop.App">
+        <DirectorySearch Id="SearchNetDesktop10_AnyVersion" Path="10.*" />
+      </DirectorySearch>
+    </Property>
+
+    <!--
+      Uncomment to block installation when .NET 10 Desktop Runtime is missing:
+      <Launch Message="Bugtracker V2 erfordert .NET 10 Desktop Runtime.&#xA;&#xA;Bitte laden Sie diese von folgender Adresse herunter und installieren Sie diese:&#xA;https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe"
+              Condition="Installed OR NETDESKTOPRUNTIME10 OR NETDESKTOPRUNTIME10_ANY" />
+    -->
+
+    <Media Id="1" Cabinet="product.cab" EmbedCab="yes" />
+
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="INSTALLFOLDER" Name="Bugtracker">
+        <Directory Id="PluginsFolder" Name="plugins" />
+        <Directory Id="ConfigsFolder" Name="configs" />
+      </Directory>
+    </StandardDirectory>
+
+    <SetDirectory Id="INSTALLFOLDER" Value="C:\Bugtracker" />
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="Bugtracker V2" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <Feature Id="ProductFeature" Title="Bugtracker V2" Level="1">
+      <ComponentRef Id="BugtrackerExe" />
+      <ComponentRef Id="BugtrackerDll" />
+      <ComponentRef Id="BugtrackerConfig" />
+      <ComponentRef Id="ProductIconFile" />
+{{COMPONENT_REFS}}
+      <ComponentRef Id="UploaderPlugin" />
+      <ComponentGroupRef Id="PluginComponents" />
+      <ComponentGroupRef Id="ConfigComponents" />
+      <ComponentRef Id="ApplicationStartMenuShortcut" />
+      <ComponentRef Id="ApplicationDesktopShortcut" />
+    </Feature>
+
+    <!-- Skip the license agreement dialog: go directly from Welcome to Verify Ready -->
+    <UI>
+      <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Order="2" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2" />
+    </UI>
+
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT"
+              Value="Bugtracker V2 wurde erfolgreich installiert!&#xA;&#xA;Sie finden das Programm auf Ihrem Desktop und im Startmenü." />
+  </Package>
+
+  <!-- Core application binaries and auto-generated dependency components -->
+  <Fragment>
+    <Component Id="BugtrackerExe" Directory="INSTALLFOLDER" Guid="A1234567-89AB-CDEF-0123-456789ABCDEF">
+      <File Id="BugtrackerSystemExe" Source="$(var.SourceDir)\BugtrackerSystem.exe" />
+    </Component>
+
+    <Component Id="BugtrackerDll" Directory="INSTALLFOLDER" Guid="A2345678-9ABC-DEF0-1234-56789ABCDEF0">
+      <File Id="BugtrackerSystemDll" Source="$(var.SourceDir)\BugtrackerSystem.dll" />
+    </Component>
+
+    <Component Id="BugtrackerConfig" Directory="INSTALLFOLDER" Guid="A3456789-ABCD-EF01-2345-6789ABCDEF01">
+      <File Id="BugtrackerSystemConfig" Source="$(var.SourceDir)\BugtrackerSystem.dll.config" />
+    </Component>
+
+    <!-- Icon file placed next to the executable for legacy shortcut support -->
+    <Component Id="ProductIconFile" Directory="INSTALLFOLDER" Guid="A4567890-BCDE-F012-3456-789ABCDEF02">
+      <File Id="ProductIconFileIco" Source="{{SETUP_DIR}}bugtracker.ico" />
+    </Component>
+
+{{DEPENDENCY_COMPONENTS}}
+  </Fragment>
+
+  <!-- GUI plugin -->
+  <Fragment>
+    <ComponentGroup Id="PluginComponents" Directory="PluginsFolder">
+      <Component Id="DiagnosticsUIPlugin" Guid="B2345678-9ABC-DEF0-1234-56789ABCDEF0">
+        <File Id="BugtrackerDiagnosticsUIDll" Source="$(var.SourceDir)\plugins\BugtrackerDiagnosticsUI.dll" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <!-- Web uploader plugin -->
+  <Fragment>
+    <Component Id="UploaderPlugin" Directory="INSTALLFOLDER" Guid="C3456789-ABCD-EF01-2345-6789ABCDEF01">
+      <File Id="BugTrackerUploaderDll" Source="$(var.SourceDir)\BugTrackerUploader.dll" />
+    </Component>
+  </Fragment>
+
+  <!-- Startup configuration -->
+  <Fragment>
+    <ComponentGroup Id="ConfigComponents" Directory="ConfigsFolder">
+      <Component Id="StartupConfig" Guid="D4567890-BCDE-F012-3456-789ABCDEF012">
+        <File Id="StartupConfigXml" Source="$(var.SourceDir)\configs\bugtracker_config_startup.xml" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <!-- Start menu and desktop shortcuts -->
+  <Fragment>
+    <Component Id="ApplicationStartMenuShortcut" Directory="ApplicationProgramsFolder" Guid="E5678901-CDEF-0123-4567-89ABCDEF0123">
+      <Shortcut Id="StartMenuShortcut"
+                Name="Bugtracker V2"
+                Target="[INSTALLFOLDER]BugtrackerSystem.exe"
+                WorkingDirectory="INSTALLFOLDER" />
+      <RemoveFolder Id="CleanUpStartMenuFolder" Directory="ApplicationProgramsFolder" On="uninstall" />
+      <RegistryValue Root="HKCU"
+                     Key="Software\Radiologie-IT\Bugtracker V2"
+                     Name="installed"
+                     Type="integer"
+                     Value="1"
+                     KeyPath="yes" />
+    </Component>
+
+    <Component Id="ApplicationDesktopShortcut" Directory="DesktopFolder" Guid="F6789012-DEF0-1234-5678-9ABCDEF01234">
+      <Shortcut Id="DesktopShortcut"
+                Name="Bugtracker V2"
+                Target="[INSTALLFOLDER]BugtrackerSystem.exe"
+                WorkingDirectory="INSTALLFOLDER" />
+      <RegistryValue Root="HKCU"
+                     Key="Software\Radiologie-IT\Bugtracker V2"
+                     Name="desktopShortcut"
+                     Type="integer"
+                     Value="1"
+                     KeyPath="yes" />
+    </Component>
+  </Fragment>
+</Wix>
