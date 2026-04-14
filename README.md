@@ -16,9 +16,9 @@ The build script references the other two projects via path variables. By defaul
 
 ```
 parent-directory/
-├── [Bugtracker/](https://github.com/Radiologie-IT/Bugtracker)                  
-├── [BugtrackerDiagnosticsUI/](https://github.com/Radiologie-IT/BugtrackerDiagnosticsUI)
-└── [BugtrackerSetup/](https://github.com/Radiologie-IT/BugtrackerSetup)
+├── Bugtracker/                 
+├── BugtrackerDiagnosticsUI/
+└── BugtrackerSetup/
 ```
 
 If your local checkout uses different folder names or a different layout, edit the two path variables near the top of `build-installer.ps1`:
