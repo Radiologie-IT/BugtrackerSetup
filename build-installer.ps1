@@ -51,7 +51,6 @@ function Invoke-GenerateWxs {
     $coreFiles = @(
         "BugtrackerSystem.exe",
         "BugtrackerSystem.dll",
-        "BugtrackerSystem.dll.config",
         "BugTrackerUploader.dll"
     )
     $dependencyFiles = Get-ChildItem -Path $SourceDir -File |

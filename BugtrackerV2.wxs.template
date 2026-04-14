@@ -85,7 +85,6 @@
     <Feature Id="ProductFeature" Title="Bugtracker V2" Level="1">
       <ComponentRef Id="BugtrackerExe" />
       <ComponentRef Id="BugtrackerDll" />
-      <ComponentRef Id="BugtrackerConfig" />
       <ComponentRef Id="ProductIconFile" />
 {{COMPONENT_REFS}}
       <ComponentRef Id="UploaderPlugin" />
@@ -116,12 +115,8 @@
       <File Id="BugtrackerSystemDll" Source="$(var.SourceDir)\BugtrackerSystem.dll" />
     </Component>
 
-    <Component Id="BugtrackerConfig" Directory="INSTALLFOLDER" Guid="A3456789-ABCD-EF01-2345-6789ABCDEF01">
-      <File Id="BugtrackerSystemConfig" Source="$(var.SourceDir)\BugtrackerSystem.dll.config" />
-    </Component>
-
     <!-- Icon file placed next to the executable for legacy shortcut support -->
-    <Component Id="ProductIconFile" Directory="INSTALLFOLDER" Guid="A4567890-BCDE-F012-3456-789ABCDEF02">
+    <Component Id="ProductIconFile" Directory="INSTALLFOLDER" Guid="A4567890-BCDE-F012-3456-789ABCDEF012">
       <File Id="ProductIconFileIco" Source="{{SETUP_DIR}}bugtracker.ico" />
     </Component>
 
